@@ -1,6 +1,7 @@
 .page {
   min-height: 100svh;
-  padding: 24px;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0)),
     repeating-linear-gradient(
@@ -16,8 +17,9 @@
 
 .shell {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: 1fr;
   gap: 18px;
+  align-items: start;
 }
 
 .sidebar,
@@ -30,15 +32,15 @@
 }
 
 .sidebar {
-  padding: 22px;
+  padding: 16px;
   background: var(--surface-container);
   box-shadow: 0 0 0 12px var(--surface-dim);
   display: flex;
   flex-direction: column;
   gap: 24px;
   align-self: start;
-  position: sticky;
-  top: 24px;
+  position: static;
+  min-width: 0;
 }
 
 .brand {
@@ -104,9 +106,10 @@
 }
 
 .content {
-  padding: 24px;
+  padding: 16px;
   background: var(--surface-container-low);
   box-shadow: 0 0 0 12px var(--surface-dim);
+  min-width: 0;
 }
 
 .header {
@@ -124,17 +127,18 @@
 }
 
 .headerText h2 {
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  line-height: 0.94;
+  font-size: clamp(1.85rem, 8vw, 2.6rem);
+  line-height: 0.98;
   letter-spacing: -0.04em;
   margin-bottom: 12px;
-  max-width: 12ch;
+  max-width: none;
 }
 
 .topActions {
   display: flex;
   gap: 12px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .buttonPrimary,
@@ -167,13 +171,13 @@
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 14px;
   margin-bottom: 24px;
 }
 
 .card {
-  padding: 18px;
+  padding: 16px;
   background: var(--surface-container-lowest);
   box-shadow: 0 0 0 8px var(--surface-dim);
 }
@@ -188,7 +192,7 @@
 
 .cardValue {
   font-family: var(--font-public-sans), Arial, Helvetica, sans-serif;
-  font-size: 1.9rem;
+  font-size: 1.5rem;
   line-height: 1;
 }
 
@@ -200,14 +204,15 @@
 
 .grid {
   display: grid;
-  grid-template-columns: minmax(320px, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: 1fr;
   gap: 18px;
+  align-items: start;
 }
 
 .formPanel,
 .tablePanel,
 .emptyState {
-  padding: 20px;
+  padding: 16px;
   background: var(--surface-container);
 }
 
@@ -226,7 +231,7 @@
 
 .fieldGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 14px;
 }
 
@@ -253,6 +258,7 @@
   background: var(--surface-container-highest);
   color: var(--foreground);
   font: inherit;
+  font-size: 16px;
   outline: none;
   transition:
     box-shadow 200ms ease-in-out,
@@ -296,6 +302,7 @@
 
 .tableWrap {
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .table {
@@ -380,12 +387,12 @@
 
 .moduleGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 14px;
 }
 
 .moduleCard {
-  padding: 18px;
+  padding: 16px;
   border-radius: 10px;
   background: var(--surface-container-lowest);
   display: flex;
@@ -398,34 +405,147 @@
   font-size: 1.05rem;
 }
 
-@media (max-width: 1100px) {
-  .shell {
-    grid-template-columns: 1fr;
-  }
+.compactStats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
 
-  .sidebar {
-    position: static;
+.cashierPage {
+  min-height: 100svh;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0)),
+    repeating-linear-gradient(
+      135deg,
+      rgba(0, 70, 145, 0.015) 0,
+      rgba(0, 70, 145, 0.015) 10px,
+      transparent 10px,
+      transparent 20px
+    ),
+    var(--surface);
+}
+
+.cashierShell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface-container-low);
+  box-shadow: 0 0 0 12px var(--surface-dim);
+}
+
+.cashierHero {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.cashierHero h1 {
+  font-family: var(--font-public-sans), Arial, Helvetica, sans-serif;
+  font-size: clamp(1.9rem, 8vw, 2.8rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  margin-top: 10px;
+  margin-bottom: 12px;
+  max-width: none;
+}
+
+@media (min-width: 701px) {
+  .content,
+  .sidebar,
+  .cashierShell {
+    padding: 20px;
+    box-shadow: 0 0 0 10px var(--surface-dim);
   }
 
   .stats,
+  .compactStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fieldGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .shell {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 24px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .moduleGrid,
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid {
+    grid-template-columns: minmax(320px, 0.9fr) minmax(0, 1.1fr);
+  }
+
+  .moduleGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .headerText h2 {
+    max-width: 12ch;
+  }
+
+  .cashierHero h1 {
+    max-width: 11ch;
+  }
+}
+
+@media (min-width: 1200px) {
+  .content {
+    padding: 24px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .cardValue {
+    font-size: 1.9rem;
+  }
+
+  .formPanel,
+  .tablePanel,
+  .emptyState,
+  .cashierShell,
+  .sidebar {
+    padding: 22px;
   }
 }
 
 @media (max-width: 700px) {
-  .page,
-  .content,
-  .sidebar {
-    padding: 16px;
-  }
-
-  .header {
+  .header,
+  .cashierHero {
     flex-direction: column;
   }
 
-  .fieldGrid {
-    grid-template-columns: 1fr;
+  .topActions,
+  .buttonPrimary,
+  .buttonSecondary,
+  .buttonGhost {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .table {
+    min-width: 640px;
   }
 }

@@ -1,34 +1,43 @@
 import { logout } from "@/app/actions/auth";
+import styles from "@/app/admin/admin.module.css";
 import { requireRole } from "@/utils/supabase/auth";
 
 export default async function CashierPage() {
   const profile = await requireRole("cashier");
 
   return (
-    <main style={{ padding: "3rem", fontFamily: "var(--font-public-sans)" }}>
-      <p style={{ color: "#64748b", marginBottom: "0.75rem" }}>Cashier Terminal</p>
-      <h1 style={{ fontSize: "2.5rem", marginBottom: "0.75rem" }}>
-        Welcome, {profile.full_name}
-      </h1>
-      <p style={{ color: "#475569", maxWidth: "42rem", marginBottom: "2rem" }}>
-        Your cashier login is protected and ready. Next we can build the fast sale
-        entry flow, barcode search, cart, and checkout.
-      </p>
-      <form action={logout}>
-        <button
-          style={{
-            border: 0,
-            borderRadius: "999px",
-            padding: "0.85rem 1.25rem",
-            background: "#0f172a",
-            color: "#f8fafc",
-            cursor: "pointer",
-          }}
-          type="submit"
-        >
-          Sign out
-        </button>
-      </form>
+    <main className={styles.cashierPage}>
+      <section className={styles.cashierShell}>
+        <header className={styles.cashierHero}>
+          <div>
+            <span className={styles.eyebrow}>Cashier Terminal</span>
+            <h1>Welcome, {profile.full_name}</h1>
+            <p className={styles.metaText}>
+              Your cashier login is protected and ready. Next we can build the fast
+              sale entry flow, barcode search, cart, and checkout.
+            </p>
+          </div>
+
+          <form action={logout}>
+            <button className={styles.buttonGhost} type="submit">
+              Sign out
+            </button>
+          </form>
+        </header>
+
+        <section className={styles.compactStats}>
+          <article className={styles.card}>
+            <p className={styles.cardLabel}>Station Mode</p>
+            <p className={styles.cardValue}>Cashier</p>
+            <p className={styles.cardMeta}>Ready for rapid checkout</p>
+          </article>
+          <article className={styles.card}>
+            <p className={styles.cardLabel}>Next Build</p>
+            <p className={styles.cardValue}>Sales Flow</p>
+            <p className={styles.cardMeta}>Barcode, cart, payment, receipt</p>
+          </article>
+        </section>
+      </section>
     </main>
   );
 }

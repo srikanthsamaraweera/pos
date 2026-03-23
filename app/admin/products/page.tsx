@@ -3,6 +3,7 @@ import Link from "next/link";
 import { logout } from "@/app/actions/auth";
 import { createProduct } from "@/app/actions/products";
 import styles from "@/app/admin/admin.module.css";
+import { ProductCatalog } from "@/app/admin/products/ProductCatalog";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { requireRole } from "@/utils/supabase/auth";
 
@@ -19,20 +20,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const params = (await searchParams) ?? {};
   const searchQuery = params.q?.trim() ?? "";
   const supabase = createAdminClient();
-  let productsQuery = supabase
+  const { data: products } = await supabase
     .from("products")
-    .select(
-      "id, name, sku, barcode, selling_price, cost_price, stock_qty, low_stock_limit, is_active, updated_at",
-    )
-    .order("updated_at", { ascending: false });
-
-  if (searchQuery) {
-    productsQuery = productsQuery.or(
-      `name.ilike.%${searchQuery}%,sku.ilike.%${searchQuery}%,barcode.ilike.%${searchQuery}%`,
-    );
-  }
-
-  const { data: products } = await productsQuery;
+    .select("id, stock_qty, low_stock_limit, is_active");
 
   const productCount = products?.length ?? 0;
   const activeCount = products?.filter((product) => product.is_active).length ?? 0;
@@ -64,11 +54,11 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             <Link className={styles.buttonSecondary} href="/admin">
               Back to Dashboard
             </Link>
-          <form action={logout}>
-            <button className={styles.buttonGhost} type="submit">
-              Sign out
-            </button>
-          </form>
+            <form action={logout}>
+              <button className={styles.buttonGhost} type="submit">
+                Sign out
+              </button>
+            </form>
           </div>
         </header>
 
@@ -210,108 +200,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               <span aria-hidden="true" className={styles.accordionHint} />
             </summary>
 
-            <div className={styles.accordionContent}>
-              <div className={styles.catalogControls}>
-                <form className={styles.searchForm} method="get">
-                  <input
-                    className={styles.input}
-                    defaultValue={searchQuery}
-                    name="q"
-                    placeholder="Search by name, SKU, or barcode"
-                    type="search"
-                  />
-                  <button className={styles.buttonSecondary} type="submit">
-                    Search
-                  </button>
-                  {searchQuery ? (
-                    <Link className={styles.buttonGhost} href="/admin/products">
-                      Clear
-                    </Link>
-                  ) : null}
-                </form>
-              </div>
-
-              {products && products.length > 0 ? (
-                <div className={styles.catalogList}>
-                  {products.map((product) => {
-                    const lowStock =
-                      product.low_stock_limit !== null &&
-                      Number(product.stock_qty) <= Number(product.low_stock_limit);
-
-                    return (
-                      <article className={styles.catalogItem} key={product.id}>
-                        <div className={styles.catalogItemHead}>
-                          <div className={styles.nameCell}>
-                            <strong>{product.name}</strong>
-                            <span>SKU {product.sku}</span>
-                            <span>{product.barcode || "No barcode set"}</span>
-                          </div>
-                          <div className={styles.catalogItemStatus}>
-                            {lowStock ? (
-                              <span className={styles.pillWarn}>Low stock</span>
-                            ) : product.is_active ? (
-                              <span className={styles.pill}>Active</span>
-                            ) : (
-                              <span className={styles.pillMuted}>Inactive</span>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className={styles.catalogMetaGrid}>
-                          <div className={styles.catalogMetaBlock}>
-                            <span className={styles.cardLabel}>Selling Price</span>
-                            <strong>{Number(product.selling_price).toFixed(2)}</strong>
-                          </div>
-                          <div className={styles.catalogMetaBlock}>
-                            <span className={styles.cardLabel}>Cost Price</span>
-                            <strong>
-                              {product.cost_price === null
-                                ? "Not set"
-                                : Number(product.cost_price).toFixed(2)}
-                            </strong>
-                          </div>
-                          <div className={styles.catalogMetaBlock}>
-                            <span className={styles.cardLabel}>On Hand</span>
-                            <strong>{Number(product.stock_qty).toFixed(2)}</strong>
-                          </div>
-                          <div className={styles.catalogMetaBlock}>
-                            <span className={styles.cardLabel}>Low Stock Limit</span>
-                            <strong>
-                              {product.low_stock_limit === null
-                                ? "Not set"
-                                : Number(product.low_stock_limit).toFixed(2)}
-                            </strong>
-                          </div>
-                        </div>
-
-                        <div className={styles.catalogItemFoot}>
-                          <span className={styles.helperText}>
-                            Updated {new Date(product.updated_at).toLocaleDateString()}
-                          </span>
-                          <Link
-                            className={styles.linkAction}
-                            href={`/admin/products/${product.id}`}
-                          >
-                            Edit Product
-                          </Link>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className={styles.emptyState}>
-                  <h3 className={styles.panelTitle}>
-                    {searchQuery ? "No matching products" : "No products yet"}
-                  </h3>
-                  <p>
-                    {searchQuery
-                      ? "Try a different product name, SKU, or barcode search."
-                      : "Add the first product above to establish the catalog before building stock entry and stock amendment workflows."}
-                  </p>
-                </div>
-              )}
-            </div>
+            <ProductCatalog initialQuery={searchQuery} />
           </details>
         </section>
       </section>

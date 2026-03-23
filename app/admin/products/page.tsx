@@ -9,20 +9,30 @@ import { requireRole } from "@/utils/supabase/auth";
 type ProductsPageProps = {
   searchParams?: Promise<{
     error?: string;
+    q?: string;
     status?: string;
   }>;
 };
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
-  const profile = await requireRole("admin");
+  await requireRole("admin");
   const params = (await searchParams) ?? {};
+  const searchQuery = params.q?.trim() ?? "";
   const supabase = createAdminClient();
-  const { data: products } = await supabase
+  let productsQuery = supabase
     .from("products")
     .select(
       "id, name, sku, barcode, selling_price, cost_price, stock_qty, low_stock_limit, is_active, updated_at",
     )
     .order("updated_at", { ascending: false });
+
+  if (searchQuery) {
+    productsQuery = productsQuery.or(
+      `name.ilike.%${searchQuery}%,sku.ilike.%${searchQuery}%,barcode.ilike.%${searchQuery}%`,
+    );
+  }
+
+  const { data: products } = await productsQuery;
 
   const productCount = products?.length ?? 0;
   const activeCount = products?.filter((product) => product.is_active).length ?? 0;
@@ -39,87 +49,72 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
   return (
     <main className={styles.page}>
-      <div className={styles.shell}>
-        <aside className={styles.sidebar}>
-          <div className={styles.brand}>
-            <span className={styles.eyebrow}>Admin Station</span>
-            <h1>POS Control</h1>
-            <p>{profile.full_name}</p>
-          </div>
-
-          <nav className={styles.nav}>
-            <Link className={styles.navLink} href="/admin">
-              Dashboard
-            </Link>
-            <Link className={styles.navLinkActive} href="/admin/products">
-              Products
-            </Link>
-          </nav>
-
-          <div className={styles.sidebarSection}>
-            <p>
-              Create products here, then we can add stock receiving and adjustment
-              workflows on top of these records.
+      <section className={styles.content}>
+        <header className={styles.catalogHeader}>
+          <div className={styles.headerText}>
+            <span className={styles.eyebrow}>Product Catalogue</span>
+            <h2>Maintain products in a single continuous inventory flow.</h2>
+            <p className={styles.metaText}>
+              Search the catalog, add new items, and review stock context from one
+              full-width workspace.
             </p>
           </div>
 
+          <div className={styles.catalogHeaderActions}>
+            <Link className={styles.buttonSecondary} href="/admin">
+              Back to Dashboard
+            </Link>
           <form action={logout}>
             <button className={styles.buttonGhost} type="submit">
               Sign out
             </button>
           </form>
-        </aside>
+          </div>
+        </header>
 
-        <section className={styles.content}>
-          <header className={styles.header}>
-            <div className={styles.headerText}>
-              <span className={styles.eyebrow}>Product Module</span>
-              <h2>Maintain the sellable catalog and opening stock.</h2>
-              <p className={styles.metaText}>
-                Products live independently from stock movements. Use opening stock on
-                create only for initial setup, then handle future quantity changes
-                through stock entry and amendments.
-              </p>
-            </div>
-          </header>
+        <section className={styles.stats}>
+          <article className={styles.card}>
+            <p className={styles.cardLabel}>Products</p>
+            <p className={styles.cardValue}>{productCount}</p>
+            <p className={styles.cardMeta}>Catalog entries</p>
+          </article>
+          <article className={styles.card}>
+            <p className={styles.cardLabel}>Active</p>
+            <p className={styles.cardValue}>{activeCount}</p>
+            <p className={styles.cardMeta}>Available to sell</p>
+          </article>
+          <article className={styles.card}>
+            <p className={styles.cardLabel}>Low Stock</p>
+            <p className={styles.cardValue}>{lowStockCount}</p>
+            <p className={styles.cardMeta}>At or below threshold</p>
+          </article>
+          <article className={styles.card}>
+            <p className={styles.cardLabel}>Units On Hand</p>
+            <p className={styles.cardValue}>{stockUnits}</p>
+            <p className={styles.cardMeta}>Current summed stock</p>
+          </article>
+        </section>
 
-          <section className={styles.stats}>
-            <article className={styles.card}>
-              <p className={styles.cardLabel}>Products</p>
-              <p className={styles.cardValue}>{productCount}</p>
-              <p className={styles.cardMeta}>Catalog entries</p>
-            </article>
-            <article className={styles.card}>
-              <p className={styles.cardLabel}>Active</p>
-              <p className={styles.cardValue}>{activeCount}</p>
-              <p className={styles.cardMeta}>Available to sell</p>
-            </article>
-            <article className={styles.card}>
-              <p className={styles.cardLabel}>Low Stock</p>
-              <p className={styles.cardValue}>{lowStockCount}</p>
-              <p className={styles.cardMeta}>At or below threshold</p>
-            </article>
-            <article className={styles.card}>
-              <p className={styles.cardLabel}>Units On Hand</p>
-              <p className={styles.cardValue}>{stockUnits}</p>
-              <p className={styles.cardMeta}>Current summed stock</p>
-            </article>
-          </section>
+        {params.status === "created" ? (
+          <p className={styles.statusMessage}>Product created successfully.</p>
+        ) : null}
+        {params.error ? <p className={styles.errorMessage}>{params.error}</p> : null}
 
-          {params.status === "created" ? (
-            <p className={styles.statusMessage}>Product created successfully.</p>
-          ) : null}
-          {params.error ? <p className={styles.errorMessage}>{params.error}</p> : null}
+        <section className={styles.catalogStack}>
+          <details className={styles.accordion} open={!searchQuery}>
+            <summary className={styles.accordionSummary}>
+              <div>
+                <h3 className={styles.panelTitle}>New Product</h3>
+                <p className={styles.helperText}>
+                  Capture core item data and optionally post opening stock as the
+                  first stock movement.
+                </p>
+              </div>
+              <span aria-hidden="true" className={styles.accordionHint} />
+            </summary>
 
-          <section className={styles.grid}>
-            <div className={styles.formPanel}>
-              <h3 className={styles.panelTitle}>New Product</h3>
-              <p className={styles.helperText}>
-                Capture core item data and optionally post opening stock as the first
-                stock movement.
-              </p>
-
-              <form action={createProduct} className={styles.form}>
+            <div className={styles.accordionContent}>
+              <form action={createProduct} className={`${styles.form} ${styles.compactForm}`}>
                 <div className={styles.fieldGrid}>
                   <label className={styles.field}>
                     Product Name
@@ -201,101 +196,125 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 </button>
               </form>
             </div>
+          </details>
 
-            <div className={styles.tablePanel}>
-              <h3 className={styles.panelTitle}>Catalog</h3>
-              <p className={styles.tableNote}>
-                Edit pricing, barcode, limits, and active status. Future stock changes
-                should flow through dedicated stock screens.
-              </p>
+          <details className={styles.accordion} open>
+            <summary className={styles.accordionSummary}>
+              <div>
+                <h3 className={styles.panelTitle}>Catalog</h3>
+                <p className={styles.tableNote}>
+                  Search by product name, SKU, or barcode. Future stock changes should
+                  flow through dedicated stock screens.
+                </p>
+              </div>
+              <span aria-hidden="true" className={styles.accordionHint} />
+            </summary>
+
+            <div className={styles.accordionContent}>
+              <div className={styles.catalogControls}>
+                <form className={styles.searchForm} method="get">
+                  <input
+                    className={styles.input}
+                    defaultValue={searchQuery}
+                    name="q"
+                    placeholder="Search by name, SKU, or barcode"
+                    type="search"
+                  />
+                  <button className={styles.buttonSecondary} type="submit">
+                    Search
+                  </button>
+                  {searchQuery ? (
+                    <Link className={styles.buttonGhost} href="/admin/products">
+                      Clear
+                    </Link>
+                  ) : null}
+                </form>
+              </div>
 
               {products && products.length > 0 ? (
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th>Product</th>
-                        <th>Pricing</th>
-                        <th>Stock</th>
-                        <th>Status</th>
-                        <th />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {products.map((product) => {
-                        const lowStock =
-                          product.low_stock_limit !== null &&
-                          Number(product.stock_qty) <= Number(product.low_stock_limit);
+                <div className={styles.catalogList}>
+                  {products.map((product) => {
+                    const lowStock =
+                      product.low_stock_limit !== null &&
+                      Number(product.stock_qty) <= Number(product.low_stock_limit);
 
-                        return (
-                          <tr key={product.id}>
-                            <td>
-                              <div className={styles.nameCell}>
-                                <strong>{product.name}</strong>
-                                <span>SKU {product.sku}</span>
-                                <span>{product.barcode || "No barcode set"}</span>
-                              </div>
-                            </td>
-                            <td>
-                              <div className={styles.nameCell}>
-                                <span>Selling {Number(product.selling_price).toFixed(2)}</span>
-                                <span>
-                                  Cost{" "}
-                                  {product.cost_price === null
-                                    ? "Not set"
-                                    : Number(product.cost_price).toFixed(2)}
-                                </span>
-                              </div>
-                            </td>
-                            <td>
-                              <div className={styles.nameCell}>
-                                <strong>{Number(product.stock_qty).toFixed(2)}</strong>
-                                <span>
-                                  Low stock limit{" "}
-                                  {product.low_stock_limit === null
-                                    ? "Not set"
-                                    : Number(product.low_stock_limit).toFixed(2)}
-                                </span>
-                              </div>
-                            </td>
-                            <td>
-                              {lowStock ? (
-                                <span className={styles.pillWarn}>Low stock</span>
-                              ) : product.is_active ? (
-                                <span className={styles.pill}>Active</span>
-                              ) : (
-                                <span className={styles.pillMuted}>Inactive</span>
-                              )}
-                            </td>
-                            <td>
-                              <div className={styles.actionsCell}>
-                                <Link
-                                  className={styles.linkAction}
-                                  href={`/admin/products/${product.id}`}
-                                >
-                                  Edit
-                                </Link>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                    return (
+                      <article className={styles.catalogItem} key={product.id}>
+                        <div className={styles.catalogItemHead}>
+                          <div className={styles.nameCell}>
+                            <strong>{product.name}</strong>
+                            <span>SKU {product.sku}</span>
+                            <span>{product.barcode || "No barcode set"}</span>
+                          </div>
+                          <div className={styles.catalogItemStatus}>
+                            {lowStock ? (
+                              <span className={styles.pillWarn}>Low stock</span>
+                            ) : product.is_active ? (
+                              <span className={styles.pill}>Active</span>
+                            ) : (
+                              <span className={styles.pillMuted}>Inactive</span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className={styles.catalogMetaGrid}>
+                          <div className={styles.catalogMetaBlock}>
+                            <span className={styles.cardLabel}>Selling Price</span>
+                            <strong>{Number(product.selling_price).toFixed(2)}</strong>
+                          </div>
+                          <div className={styles.catalogMetaBlock}>
+                            <span className={styles.cardLabel}>Cost Price</span>
+                            <strong>
+                              {product.cost_price === null
+                                ? "Not set"
+                                : Number(product.cost_price).toFixed(2)}
+                            </strong>
+                          </div>
+                          <div className={styles.catalogMetaBlock}>
+                            <span className={styles.cardLabel}>On Hand</span>
+                            <strong>{Number(product.stock_qty).toFixed(2)}</strong>
+                          </div>
+                          <div className={styles.catalogMetaBlock}>
+                            <span className={styles.cardLabel}>Low Stock Limit</span>
+                            <strong>
+                              {product.low_stock_limit === null
+                                ? "Not set"
+                                : Number(product.low_stock_limit).toFixed(2)}
+                            </strong>
+                          </div>
+                        </div>
+
+                        <div className={styles.catalogItemFoot}>
+                          <span className={styles.helperText}>
+                            Updated {new Date(product.updated_at).toLocaleDateString()}
+                          </span>
+                          <Link
+                            className={styles.linkAction}
+                            href={`/admin/products/${product.id}`}
+                          >
+                            Edit Product
+                          </Link>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
               ) : (
                 <div className={styles.emptyState}>
-                  <h3 className={styles.panelTitle}>No products yet</h3>
+                  <h3 className={styles.panelTitle}>
+                    {searchQuery ? "No matching products" : "No products yet"}
+                  </h3>
                   <p>
-                    Add the first product on the left to establish the catalog before
-                    building stock entry and stock amendment workflows.
+                    {searchQuery
+                      ? "Try a different product name, SKU, or barcode search."
+                      : "Add the first product above to establish the catalog before building stock entry and stock amendment workflows."}
                   </p>
                 </div>
               )}
             </div>
-          </section>
+          </details>
         </section>
-      </div>
+      </section>
     </main>
   );
 }

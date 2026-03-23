@@ -305,6 +305,172 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.catalogHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.catalogHeaderActions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.catalogStack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.accordion {
+  border-radius: 12px;
+  background: var(--surface-container);
+}
+
+.accordion[open] {
+  box-shadow: 0 0 0 8px var(--surface-dim);
+}
+
+.accordionSummary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 16px;
+  padding: 16px;
+  transition: background 200ms ease-in-out;
+}
+
+.accordionSummary::-webkit-details-marker {
+  display: none;
+}
+
+.accordionHint {
+  position: relative;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 2.5rem;
+  border-radius: 8px;
+  background: var(--surface-container-highest);
+}
+
+.accordionHint::before,
+.accordionHint::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(17, 29, 35, 0.72);
+  transform-origin: center;
+  transition: transform 200ms ease-in-out;
+}
+
+.accordionHint::before {
+  transform: translate(-70%, -50%) rotate(45deg);
+}
+
+.accordionHint::after {
+  transform: translate(-30%, -50%) rotate(-45deg);
+}
+
+.accordionSummary:hover,
+.accordionSummary:focus-visible {
+  background: rgba(0, 70, 145, 0.04);
+  outline: none;
+}
+
+.accordionSummary:hover .accordionHint,
+.accordionSummary:focus-visible .accordionHint {
+  background: var(--surface-container-lowest);
+}
+
+.accordion[open] .accordionHint::before {
+  transform: translate(-70%, -50%) rotate(-45deg);
+}
+
+.accordion[open] .accordionHint::after {
+  transform: translate(-30%, -50%) rotate(45deg);
+}
+
+.accordionContent {
+  padding: 0 16px 16px;
+}
+
+.catalogControls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.searchForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.compactForm {
+  max-width: 860px;
+  gap: 14px;
+}
+
+.compactForm .fieldGrid {
+  gap: 12px;
+}
+
+.catalogList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.catalogItem {
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--surface-container-lowest);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.catalogItemHead,
+.catalogItemFoot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.catalogItemStatus {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.catalogMetaGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.catalogMetaBlock {
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--surface-container-low);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.catalogMetaBlock strong {
+  font-family: var(--font-public-sans), Arial, Helvetica, sans-serif;
+  font-size: 1.05rem;
+}
+
 .table {
   width: 100%;
   border-collapse: separate;
@@ -470,6 +636,28 @@
   .fieldGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .catalogHeaderActions,
+  .searchForm {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .accordionSummary {
+    padding: 18px;
+  }
+
+  .accordionContent {
+    padding: 0 18px 18px;
+  }
+
+  .searchForm .input {
+    flex: 1;
+  }
+
+  .catalogMetaGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 960px) {
@@ -505,6 +693,35 @@
 
   .cashierHero h1 {
     max-width: 11ch;
+  }
+
+  .catalogHeader {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: start;
+  }
+
+  .catalogItemHead,
+  .catalogItemFoot {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: start;
+  }
+
+  .catalogItemStatus {
+    justify-content: flex-end;
+  }
+
+  .catalogMetaGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .compactForm .fieldGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .compactForm .fieldFull {
+    grid-column: span 1;
   }
 }
 

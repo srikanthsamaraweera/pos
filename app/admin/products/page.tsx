@@ -43,10 +43,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         <header className={styles.catalogHeader}>
           <div className={styles.headerText}>
             <span className={styles.eyebrow}>Product Catalogue</span>
-            <h2>Maintain products in a single continuous inventory flow.</h2>
+            <h2>Manage Products</h2>
             <p className={styles.metaText}>
-              Search the catalog, add new items, and review stock context from one
-              full-width workspace.
+              Search the catalog, add new items, and edit products
             </p>
           </div>
 
@@ -91,7 +90,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         {params.error ? <p className={styles.errorMessage}>{params.error}</p> : null}
 
         <section className={styles.catalogStack}>
-          <details className={styles.accordion} open={!searchQuery}>
+          <details className={styles.accordion}>
             <summary className={styles.accordionSummary}>
               <div>
                 <h3 className={styles.panelTitle}>New Product</h3>
@@ -188,7 +187,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             </div>
           </details>
 
-          <details className={styles.accordion} open>
+          <details className={styles.accordion}>
             <summary className={styles.accordionSummary}>
               <div>
                 <h3 className={styles.panelTitle}>Catalog</h3>
